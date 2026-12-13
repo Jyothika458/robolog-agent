@@ -1,0 +1,6 @@
+# time-series foundation model (Chronos-Bolt) for anomaly detection / forecasting
+chronos-forecasting>=2.0
+# local open-weights LLM on a Colab GPU
+transformers>=4.45
+accelerate>=1.0
+bitsandbytes>=0.43
