@@ -1,6 +1,6 @@
 # RoboLog-Agent: LLM Agents for Natural-Language Analytics over Multivariate Robot Sensor Logs
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/YOUR_GITHUB_USERNAME/robolog-agent/blob/main/notebooks/RoboLog_Agent_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Jyothika458/robolog-agent/blob/main/notebooks/RoboLog_Agent_Colab.ipynb)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 RoboLog-Agent lets engineers ask questions about multivariate time-series sensor logs in plain English,
@@ -48,14 +48,14 @@ flowchart LR
 
 1. Click the **Open in Colab** badge (or upload `notebooks/RoboLog_Agent_Colab.ipynb`), then choose `Runtime → Change runtime type → T4 GPU`.
 2. Get a free API key from [Groq](https://console.groq.com/keys) or [Google AI Studio](https://aistudio.google.com/apikey) and add it in Colab **Secrets** as `GROQ_API_KEY` or `GEMINI_API_KEY`.
-3. In the first cell set `GITHUB_REPO` to your fork, then click `Runtime → Run all`.
+3. The repository URL is preconfigured. Gemini is the notebook default. Run setup and detection cells first; run LLM-dependent sections separately to manage API quotas. If the NASA download fails, upload the original C-MAPSS archive and extract FD001 files into `data/cmapss/` before retrying setup.
 
 The notebook downloads NASA C-MAPSS, runs the demos, all experiments, DS-1000, writes tables and figures to `results/`, and launches the web app.
 
 ## Local installation
 
 ```bash
-git clone https://github.com/YOUR_GITHUB_USERNAME/robolog-agent.git
+git clone https://github.com/Jyothika458/robolog-agent.git
 cd robolog-agent
 pip install -r requirements.txt && pip install -e .
 pip install -r requirements-optional.txt     # Chronos + local LLM (optional)
@@ -120,7 +120,17 @@ Ablations: `pandas_zero_shot` (schema only), `pandas_rag`, `pandas_rag_repair` (
 
 ## Results
 
-> Run the notebook, then paste `results/RESULTS.md` here and add the figures from `results/figures/`.
+The completed detection experiment on simulated robot logs is recorded in [detection.csv](results/detection.csv). At score quantile 0.99:
+
+| Detector | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| Residual-z | 1.0000 | 0.9000 | 0.9474 |
+| IsolationForest | 0.1739 | 0.6500 | 0.2744 |
+| Chronos-Bolt | 0.1234 | 0.8500 | 0.2155 |
+
+![Detection results](results/figures/detection_f1.png)
+
+The [74-question benchmark](results/benchmark.jsonl) contains reference questions and answers, not completed LLM evaluation results. Full QA, explanation and DS-1000 metrics remain pending verification; API quota interrupted QA. These detection results are preliminary and do not establish real-world generalization.
 
 | Condition | Answer accuracy | Exec. success | 1st-attempt acc. | Avg attempts | Latency (s) |
 |---|---|---|---|---|---|
@@ -154,16 +164,16 @@ robolog-agent/
 ## Limitations
 
 The robot-arm logs are simulated with labelled faults so that detection and explanation can be scored. Results on real lab logs may differ.
-Free-tier API rate limits make full runs slow; the disk cache makes interrupted runs resumable.
+Free-tier API rate limits can interrupt runs. Preserve the response cache and intermediate outputs; a fresh runtime may require repeating requests. The execution guard is not a hardened security boundary; do not expose it to untrusted users. Detection thresholds are compared on simulated data and require independent validation.
 
 ## Citation
 
 ```bibtex
 @misc{robolog_agent_2026,
   title  = {LLM Agents for Natural-Language Analytics over Multivariate Robot Sensor Logs},
-  author = {YOUR NAME},
+  author = {{RoboLog-Agent contributors}},
   year   = {2026},
-  howpublished = {\url{https://github.com/YOUR_GITHUB_USERNAME/robolog-agent}}
+  howpublished = {\url{https://github.com/Jyothika458/robolog-agent}}
 }
 ```
 
