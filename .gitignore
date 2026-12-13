@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .llm_cache/
 data/
+*.zip
 .env
 results/qa_raw*.csv
 !results/.gitkeep
