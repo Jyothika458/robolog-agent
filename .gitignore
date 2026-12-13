@@ -3,8 +3,10 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .llm_cache/
-data/
+/data/
 *.zip
 .env
 results/qa_raw*.csv
 !results/.gitkeep
+
+*.egg-info/
