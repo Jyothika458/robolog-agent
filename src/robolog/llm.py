@@ -286,6 +286,23 @@ class CallableLLM(LLM):
         return LLMResponse(self.fn(messages))
 
 
+def _load_dotenv(path: str | Path | None = None) -> None:
+    """Read KEY=VALUE lines from a local, git-ignored ``.env`` into os.environ (never printed).
+
+    Looks in the current directory and the repository root. Existing variables win.
+    """
+    candidates = [Path(path)] if path else [Path.cwd() / ".env", Path(__file__).resolve().parents[2] / ".env"]
+    for p in candidates:
+        if p.is_file():
+            for line in p.read_text(encoding="utf-8-sig").splitlines():
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+            return
+
+
 def make_llm(provider: str = "gemini", model: str | None = None, api_key: str | None = None,
              **kwargs) -> LLM:
     """Factory. ``provider`` in PRESETS or 'hf'. API keys fall back to environment variables."""
@@ -295,6 +312,8 @@ def make_llm(provider: str = "gemini", model: str | None = None, api_key: str | 
     if provider not in PRESETS:
         raise ValueError(f"unknown provider {provider}; choose from {list(PRESETS) + ['hf']}")
     base_url, default_model, env = PRESETS[provider]
+    if env and not api_key and not os.environ.get(env):
+        _load_dotenv()
     key = api_key or (os.environ.get(env, "") if env else "none")
     if env and not key:
         raise ValueError(f"Set {env} (Colab: Secrets panel) or pass api_key=...")
