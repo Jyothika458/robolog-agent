@@ -1,0 +1,20 @@
+condition,qid,dataset,category,template,question,gold,pred,correct,executed,first_attempt_executed,first_attempt_correct,attempts,latency,llm_calls,prompt_tokens,completion_tokens,error,code,tag
+pandas_zero_shot,cma-001,cmapss,lookup,c01,How many cycles did engine 82 run before it failed?,214,214,True,True,True,True,1,136.77459621429443,1,836,24,,"result = int(engines[engines[""unit""] == 82][""cycle""].max())",_temporary
+pandas_zero_shot,cma-002,cmapss,aggregation,c02,What is the mean value of sensor s_3 across the entire training set?,1590.5231186079202,1590.5231186079202,True,True,True,True,1,204.42609071731567,1,839,17,,"result = float(engines[""s_3""].mean())",_temporary
+pandas_zero_shot,cma-003,cmapss,filtering,c04,How many engines ran for more than 175 cycles before failure?,75,75,True,True,True,True,1,62.513930559158325,1,838,36,,"max_cycles = engines.groupby(""unit"")[""cycle""].max()
+result = int((max_cycles > 175).sum())",_temporary
+pandas_zero_shot,cma-004,cmapss,temporal,c05,"For engine 82, what is the average of s_3 over its last 20 cycles?",1600.8295,1600.8295,True,True,True,True,1,117.54767751693726,1,845,46,,"e82 = engines[engines[""unit""] == 82].sort_values(""cycle"")
+result = float(e82.tail(20)[""s_3""].mean())",_temporary
+pandas_zero_shot,cma-005,cmapss,temporal,c06,"For engine 82, by how much did the mean of s_3 change from its first 30 cycles to its last 30 cycles (last minus first)?",15.718666666666877,15.718666666666877,True,True,True,True,1,154.03633570671082,1,859,91,,"eng82 = engines[engines[""unit""] == 82].sort_values(""cycle"")
+first_30_mean = eng82.head(30)[""s_3""].mean()
+last_30_mean = eng82.tail(30)[""s_3""].mean()
+result = float(last_30_mean - first_30_mean)",_temporary
+pandas_zero_shot,cma-006,cmapss,semantic,c07,What is the average HPC outlet temperature (T30) recorded for engine 82?,1588.1727102803738,1588.1727102803738,True,True,True,True,1,559.690731048584,1,842,26,,"result = float(engines[engines[""unit""] == 82][""s_3""].mean())",_temporary
+pandas_zero_shot,cma-007,cmapss,semantic,c08,Which engine recorded the highest LPT outlet temperature (T50) at any cycle?,30,30,True,True,True,True,1,266.28411865234375,1,841,25,,"result = int(engines.loc[engines[""s_4""].idxmax(), ""unit""])",_temporary
+pandas_zero_shot,cma-008,cmapss,multistep,c11,What is the mean RUL of the rows where s_3 is above its 95th percentile?,16.707080504364693,16.707080504364693,True,True,True,True,1,133.8311779499054,1,845,44,,"threshold = engines[""s_3""].quantile(0.95)
+result = float(engines.loc[engines[""s_3""] > threshold, ""RUL""].mean())",_temporary
+pandas_zero_shot,cma-009,cmapss,temporal,c12,At which cycle did engine 82 first reach its maximum value of s_3?,210,210,True,True,True,True,1,291.6933374404907,1,841,75,,"engine_82 = engines[engines[""unit""] == 82].sort_values(""cycle"")
+max_s3 = engine_82[""s_3""].max()
+result = int(engine_82[engine_82[""s_3""] == max_s3][""cycle""].iloc[0])",_temporary
+pandas_zero_shot,cma-010,cmapss,statistics,c13,What is the Pearson correlation between s_3 and s_2 for engine 82?,0.6030293235613543,0.6030293235613543,True,True,True,True,1,283.0974771976471,1,842,46,,"engine_82 = engines[engines[""unit""] == 82]
+result = float(engine_82[""s_3""].corr(engine_82[""s_2""]))",_temporary

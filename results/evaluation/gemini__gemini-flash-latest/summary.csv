@@ -1,0 +1,2 @@
+provider,model,condition,config_id,n,n_cmapss,n_robot,answer_accuracy,exec_success_rate,first_attempt_accuracy,first_attempt_exec_rate,repair_rescued,avg_attempts,mean_latency_s,median_latency_s,mean_api_time_s,median_api_time_s,avg_llm_calls,mean_total_tokens,sum_total_tokens,n_legacy_rows
+gemini,gemini-flash-latest,pandas_zero_shot,d8b10105dde4,10,10,0,1.0,1.0,1.0,1.0,0,1.0,220.98954730033876,179.23121321201324,,,1.0,885.8,8858,10

@@ -1,0 +1,35 @@
+{
+  "generated_at": "2026-12-15T13:27:51+00:00",
+  "records_file": "records.jsonl",
+  "evaluated_cases": 10,
+  "pending_infra_errors": 0,
+  "corrupt_lines_ignored": 0,
+  "duplicates_ignored": 0,
+  "matched_question_ids": [],
+  "summary": [
+    {
+      "provider": "gemini",
+      "model": "gemini-flash-latest",
+      "condition": "pandas_zero_shot",
+      "config_id": "d8b10105dde4",
+      "n": 10,
+      "n_cmapss": 10,
+      "n_robot": 0,
+      "answer_accuracy": 1.0,
+      "exec_success_rate": 1.0,
+      "first_attempt_accuracy": 1.0,
+      "first_attempt_exec_rate": 1.0,
+      "repair_rescued": 0,
+      "avg_attempts": 1.0,
+      "mean_latency_s": 220.9895473003,
+      "median_latency_s": 179.231213212,
+      "mean_api_time_s": null,
+      "median_api_time_s": null,
+      "avg_llm_calls": 1.0,
+      "mean_total_tokens": 885.8,
+      "sum_total_tokens": 8858,
+      "n_legacy_rows": 10
+    }
+  ],
+  "last_run": null
+}

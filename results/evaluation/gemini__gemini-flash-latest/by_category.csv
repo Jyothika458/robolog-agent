@@ -1,0 +1,8 @@
+provider,model,condition,category,n,answer_accuracy,exec_success_rate
+gemini,gemini-flash-latest,pandas_zero_shot,aggregation,1,1.0,1.0
+gemini,gemini-flash-latest,pandas_zero_shot,filtering,1,1.0,1.0
+gemini,gemini-flash-latest,pandas_zero_shot,lookup,1,1.0,1.0
+gemini,gemini-flash-latest,pandas_zero_shot,multistep,1,1.0,1.0
+gemini,gemini-flash-latest,pandas_zero_shot,semantic,2,1.0,1.0
+gemini,gemini-flash-latest,pandas_zero_shot,statistics,1,1.0,1.0
+gemini,gemini-flash-latest,pandas_zero_shot,temporal,3,1.0,1.0

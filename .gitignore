@@ -10,3 +10,8 @@ results/qa_raw*.csv
 !results/.gitkeep
 
 *.egg-info/
+
+# local environment and editor/OS files
+.venv/
+desktop.ini
+*.tmp
