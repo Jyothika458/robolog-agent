@@ -71,9 +71,15 @@ Repository: https://github.com/Jyothika458/robolog-agent
 1. User decision on LLM evaluation strategy (see §6) → run it with `scripts/run_eval.py`.
 2. Fault-explanation evaluation (40 calls: 20 faults x RAG/no-RAG) under the protocol.
 3. Gradio app end-to-end check on localhost + genuine screenshots.
-4. Figures from real results (architecture, workflow, QA, latency, tokens, explanation).
+4. Figures: done for architecture, RAG and repair workflows, dataset overview, detection
+   (`scripts/make_figures.py`). QA and explanation figures are generated automatically once matched results
+   exist for at least 2 conditions; none are drawn from the 10-question Gemini sample.
 5. README, notebook update (resumable cells, outputs stripped), commits; push only with user approval.
-6. Springer LaTeX paper (svproc.cls from `Springer LaTex+Package.zip`) + PDF + Word; verified references.
+6. Springer paper, draft complete (`paper/`): svproc LaTeX, 25 references each checked against arXiv/Crossref,
+   tables generated from results by `scripts/build_tables.py`, Word version by `scripts/build_paper_docx.py`,
+   LaTeX ZIP by `scripts/build_latex_zip.py`. QA section currently reports only the preliminary Gemini sample;
+   Qwen results slot in via `tables/qa_hf__*.tex` + `sections/qa_qwen.tex` once the Colab run returns.
+   LaTeX PDF not compiled locally (no TeX engine installed); compile on Overleaf or after installing MiKTeX.
 7. Project report, demo procedure, viva Q&A, faculty summary, submission checklist.
 
 ## 6. Proposed evaluation strategy (awaiting approval)

@@ -1,0 +1,94 @@
+{
+ "detection": {
+  "residual-z": {
+   "precision": 1.0,
+   "recall": 0.9,
+   "f1": 0.9474,
+   "n_pred": 18.0,
+   "runtime_s": 0.5957
+  },
+  "IsolationForest": {
+   "precision": 0.1739,
+   "recall": 0.65,
+   "f1": 0.2744,
+   "n_pred": 92.0,
+   "runtime_s": 3.2596
+  },
+  "Chronos-Bolt": {
+   "precision": 0.1234,
+   "recall": 0.85,
+   "f1": 0.2155,
+   "n_pred": 154.0,
+   "runtime_s": 8.6482
+  }
+ },
+ "gemini__gemini-flash-latest": {
+  "matched_n": 10,
+  "conditions": [
+   "pandas_zero_shot"
+  ],
+  "summary": [
+   {
+    "condition": "pandas_zero_shot",
+    "provider": "gemini",
+    "model": "gemini-flash-latest",
+    "config_id": "d8b10105dde4",
+    "n": 10,
+    "n_cmapss": 10,
+    "n_robot": 0,
+    "answer_accuracy": 1.0,
+    "exec_success_rate": 1.0,
+    "first_attempt_accuracy": 1.0,
+    "first_attempt_exec_rate": 1.0,
+    "repair_rescued": 0,
+    "avg_attempts": 1.0,
+    "mean_latency_s": 220.9895473003,
+    "median_latency_s": 179.231213212,
+    "mean_api_time_s": null,
+    "median_api_time_s": null,
+    "avg_llm_calls": 1.0,
+    "mean_total_tokens": 885.8,
+    "sum_total_tokens": 8858,
+    "n_legacy_rows": 10
+   }
+  ],
+  "by": {
+   "dataset": {
+    "acc": {
+     "pandas_zero_shot": {
+      "cmapss": 1.0
+     }
+    },
+    "n": {
+     "cmapss": 10
+    }
+   },
+   "category": {
+    "acc": {
+     "pandas_zero_shot": {
+      "aggregation": 1.0,
+      "filtering": 1.0,
+      "lookup": 1.0,
+      "multistep": 1.0,
+      "semantic": 1.0,
+      "statistics": 1.0,
+      "temporal": 1.0
+     }
+    },
+    "n": {
+     "aggregation": 1,
+     "filtering": 1,
+     "lookup": 1,
+     "multistep": 1,
+     "semantic": 2,
+     "statistics": 1,
+     "temporal": 3
+    }
+   }
+  },
+  "failures": {},
+  "mean_api_time_s": {
+   "pandas_zero_shot": NaN
+  }
+ }
+}
