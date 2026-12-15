@@ -67,6 +67,27 @@ class AgentTrace:
     llm_calls: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    # accounting added for the resumable evaluation (does not change agent behaviour)
+    total_tokens: int = 0
+    reasoning_tokens: int = 0
+    api_time: float = 0.0
+    wait_time: float = 0.0
+    exec_time: float = 0.0
+    requests: int = 0
+    retries: int = 0
+    cache_hits: int = 0
+
+    def add_usage(self, r) -> None:
+        self.llm_calls += 1
+        self.prompt_tokens += r.prompt_tokens
+        self.completion_tokens += r.completion_tokens
+        self.total_tokens += r.total_tokens or (r.prompt_tokens + r.completion_tokens)
+        self.reasoning_tokens += r.reasoning_tokens
+        self.api_time += r.api_time
+        self.wait_time += r.wait_time
+        self.requests += r.requests
+        self.retries += r.retries
+        self.cache_hits += int(r.cached)
 
     @property
     def n_attempts(self) -> int:
@@ -153,11 +174,11 @@ class _BaseAgent:
         code, res = "", None
         for attempt in range(self.max_repairs + 1):
             r = self.llm.chat(msgs if attempt == 0 else self._repair_messages(msgs, code, res.error))
-            tr.llm_calls += 1
-            tr.prompt_tokens += r.prompt_tokens
-            tr.completion_tokens += r.completion_tokens
+            tr.add_usage(r)
             code = extract_code(r.text, self.lang)
+            t_exec = time.time()
             res = self._execute(code)
+            tr.exec_time += time.time() - t_exec
             tr.attempts.append(Attempt(code, res.ok, res.error))
             if res.ok:
                 break
@@ -176,7 +197,7 @@ class _BaseAgent:
         msgs = [{"role": "system", "content": ANSWER_SYSTEM},
                 {"role": "user", "content": f"Question: {question}\nCode:\n{tr.code}\nResult:\n{str(res)[:3000]}"}]
         r = self.llm.chat(msgs, max_tokens=300)
-        tr.llm_calls += 1
+        tr.add_usage(r)
         return r.text.strip()
 
 

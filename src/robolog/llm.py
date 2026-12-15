@@ -29,13 +29,83 @@ PRESETS = {
 }
 
 
+# ---------------------------------------------------------------------------- provider errors
+class ProviderError(RuntimeError):
+    """An infrastructure failure of the LLM provider (not a mistake of the model).
+
+    Evaluation runners record these separately and retry the case later; they are never
+    scored as wrong answers. ``kind`` is one of: quota_exhausted, rate_limited, auth,
+    unavailable, budget_exhausted, bad_request.
+    """
+    kind = "provider_error"
+    fatal = False          # True: stop the whole run (retrying now cannot succeed)
+
+
+class QuotaExhaustedError(ProviderError):
+    kind, fatal = "quota_exhausted", True
+
+
+class RateLimitedError(ProviderError):
+    kind = "rate_limited"
+
+
+class AuthError(ProviderError):
+    kind, fatal = "auth", True
+
+
+class ProviderUnavailableError(ProviderError):
+    kind = "unavailable"
+
+
+class BudgetExhaustedError(ProviderError):
+    """The local request budget (``LLM.max_requests``) is used up; nothing was sent."""
+    kind, fatal = "budget_exhausted", True
+
+
+class BadRequestError(ProviderError):
+    kind, fatal = "bad_request", True
+
+
+_DAILY = re.compile(r"PerDay|per[ _-]?day|RESOURCE_EXHAUSTED.*daily|check your plan and billing|"
+                    r"insufficient_quota|exceeded your current quota", re.I)
+
+
+def classify_provider_error(exc: Exception) -> type[ProviderError]:
+    """Map an SDK/HTTP exception to a ProviderError subclass (string-based, SDK-agnostic)."""
+    msg = f"{type(exc).__name__}: {exc}"
+    status = getattr(exc, "status_code", None)
+    if status in (401, 403) or re.search(r"\b(401|403)\b|API key not valid|PERMISSION_DENIED|"
+                                         r"AuthenticationError|PermissionDenied", msg):
+        return AuthError
+    if status == 429 or re.search(r"\b429\b|RateLimit|RESOURCE_EXHAUSTED|rate limit|quota", msg, re.I):
+        # Gemini reports per-minute and per-day limits with the same status; the quota id
+        # (e.g. GenerateRequestsPerDayPerProjectPerModel-FreeTier) tells them apart.
+        if re.search(r"PerMinute|per[ _-]?minute", msg, re.I):
+            return RateLimitedError
+        return QuotaExhaustedError if _DAILY.search(msg) else RateLimitedError
+    if (status and int(status) >= 500) or re.search(
+            r"\b50[0234]\b|InternalServerError|ServiceUnavailable|overloaded|UNAVAILABLE|"
+            r"timeout|Timeout|APIConnectionError|ConnectionError", msg):
+        return ProviderUnavailableError
+    if status == 400 or re.search(r"\b400\b|BadRequest|INVALID_ARGUMENT", msg):
+        return BadRequestError
+    return ProviderUnavailableError
+
+
 @dataclass
 class LLMResponse:
     text: str
-    latency: float = 0.0
+    latency: float = 0.0          # wall time of chat(), including throttling and backoff waits
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cached: bool = False
+    total_tokens: int = 0         # as reported by the provider (may include hidden reasoning)
+    reasoning_tokens: int = 0     # provider-reported reasoning/"thinking" tokens, if any
+    api_time: float = 0.0         # time spent inside HTTP requests / local generation
+    wait_time: float = 0.0        # time spent sleeping (min_interval throttle + retry backoff)
+    requests: int = 0             # HTTP requests sent for this call (1 + retries), 0 if cached
+    retries: int = 0
+    finish_reason: str = ""     # e.g. 'stop' or 'length' (truncated by max_tokens)
 
 
 @dataclass
@@ -44,7 +114,14 @@ class LLM:
     temperature: float = 0.0
     max_tokens: int = 2048
     cache_dir: str | None = ".llm_cache"
-    calls: int = field(default=0, init=False)
+    max_requests: int | None = None   # hard cap on requests actually sent (None = unlimited)
+    calls: int = field(default=0, init=False)          # non-cached chat() calls
+    requests_sent: int = field(default=0, init=False)  # HTTP requests incl. retries
+    cache_hits: int = field(default=0, init=False)
+
+    def _check_budget(self):
+        if self.max_requests is not None and self.requests_sent >= self.max_requests:
+            raise BudgetExhaustedError(f"request budget of {self.max_requests} used up")
 
     # -- cache helpers -------------------------------------------------------
     def _key(self, messages, temperature, max_tokens):
@@ -56,16 +133,22 @@ class LLM:
             return None
         p = Path(self.cache_dir) / f"{key}.json"
         if p.exists():
-            d = json.loads(p.read_text())
-            return LLMResponse(d["text"], 0.0, d.get("pt", 0), d.get("ct", 0), cached=True)
+            d = json.loads(p.read_text(encoding="utf-8"))
+            return LLMResponse(d["text"], 0.0, d.get("pt", 0), d.get("ct", 0), cached=True,
+                               total_tokens=d.get("tt", 0), reasoning_tokens=d.get("rt", 0),
+                               finish_reason=d.get("fr", ""))
         return None
 
     def _cache_put(self, key, r: LLMResponse):
         if not self.cache_dir:
             return
         Path(self.cache_dir).mkdir(parents=True, exist_ok=True)
-        (Path(self.cache_dir) / f"{key}.json").write_text(
-            json.dumps({"text": r.text, "pt": r.prompt_tokens, "ct": r.completion_tokens}))
+        p = Path(self.cache_dir) / f"{key}.json"
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"text": r.text, "pt": r.prompt_tokens, "ct": r.completion_tokens,
+                                   "tt": r.total_tokens, "rt": r.reasoning_tokens,
+                                   "fr": r.finish_reason}), encoding="utf-8")
+        os.replace(tmp, p)   # atomic: an interrupted write never leaves a corrupt cache entry
 
     # -- public API ----------------------------------------------------------
     def chat(self, messages: list[dict], temperature: float | None = None,
@@ -74,10 +157,14 @@ class LLM:
         max_tokens = max_tokens or self.max_tokens
         key = self._key(messages, temperature, max_tokens)
         if use_cache and (hit := self._cache_get(key)):
+            self.cache_hits += 1
             return hit
         t0 = time.time()
         r = self._chat(messages, temperature, max_tokens)
         r.latency = time.time() - t0
+        if not r.requests:            # backends that do not count their own requests
+            r.requests = 1
+            r.api_time = r.api_time or r.latency
         self.calls += 1
         if use_cache and r.text:
             self._cache_put(key, r)
@@ -94,39 +181,58 @@ class OpenAICompatLLM(LLM):
     api_key: str = ""
     min_interval: float = 0.0     # seconds between calls (free-tier rate limits)
     max_retries: int = 6
+    max_backoff: float = 90.0     # never sleep longer than this for one retry
+    request_timeout: float = 600.0
     _last: float = field(default=0.0, init=False)
 
     def __post_init__(self):
         from openai import OpenAI
-        self.client = OpenAI(api_key=self.api_key or "none", base_url=self.base_url)
+        # max_retries=0: the SDK must not retry silently, otherwise requests are not counted
+        self.client = OpenAI(api_key=self.api_key or "none", base_url=self.base_url,
+                             max_retries=0, timeout=self.request_timeout)
         self.name = f"{self.base_url}|{self.model}"
 
     def _chat(self, messages, temperature, max_tokens):
+        waited, api_time, requests = 0.0, 0.0, 0
         wait = self.min_interval - (time.time() - self._last)
         if wait > 0:
             time.sleep(wait)
+            waited += wait
         delay = 5.0
         for attempt in range(self.max_retries):
+            self._check_budget()
+            t_req = time.time()
             try:
-                self._last = time.time()
+                self._last = t_req
+                requests += 1
+                self.requests_sent += 1
                 resp = self.client.chat.completions.create(
                     model=self.model, messages=messages, temperature=temperature,
                     max_tokens=max_tokens)
+                api_time += time.time() - t_req
                 text = resp.choices[0].message.content or ""
+                finish = str(getattr(resp.choices[0], "finish_reason", "") or "")
                 u = getattr(resp, "usage", None)
+                details = getattr(u, "completion_tokens_details", None)
                 return LLMResponse(text, 0.0, getattr(u, "prompt_tokens", 0) or 0,
-                                   getattr(u, "completion_tokens", 0) or 0)
-            except Exception as e:  # rate limits / transient errors -> exponential backoff
-                msg = str(e)
-                retryable = any(s in msg for s in ["429", "rate", "Rate", "500", "502", "503",
-                                                    "overloaded", "timeout", "Timeout", "UNAVAILABLE"])
-                if not retryable or attempt == self.max_retries - 1:
-                    raise
-                m = re.search(r"(?:retry|try again) in (?:(\d+)m)?([\d.]+)\s*s", msg, flags=re.I)
+                                   getattr(u, "completion_tokens", 0) or 0,
+                                   total_tokens=getattr(u, "total_tokens", 0) or 0,
+                                   reasoning_tokens=getattr(details, "reasoning_tokens", 0) or 0,
+                                   api_time=api_time, wait_time=waited, requests=requests,
+                                   retries=requests - 1, finish_reason=finish)
+            except Exception as e:
+                api_time += time.time() - t_req
+                cls = classify_provider_error(e)
+                # daily quota / auth / malformed request: retrying now only wastes time
+                if cls.fatal or attempt == self.max_retries - 1:
+                    raise cls(f"{type(e).__name__}: {str(e)[:600]}") from e
+                m = re.search(r"(?:retry|try again) in (?:(\d+)m)?([\d.]+)\s*s", str(e), flags=re.I)
                 sleep = (60 * float(m.group(1) or 0) + float(m.group(2)) + 1) if m else delay
-                print(f"[llm] {type(e).__name__}: retrying in {sleep:.0f}s")
+                sleep = min(sleep, self.max_backoff)
+                print(f"[llm] {cls.kind} ({type(e).__name__}): retrying in {sleep:.0f}s")
                 time.sleep(sleep)
-                delay = min(delay * 2, 90)
+                waited += sleep
+                delay = min(delay * 2, self.max_backoff)
         raise RuntimeError("unreachable")
 
 
@@ -155,6 +261,9 @@ class HFLocalLLM(LLM):
 
     def _chat(self, messages, temperature, max_tokens):
         import torch
+        self._check_budget()
+        self.requests_sent += 1
+        t0 = time.time()
         inputs = self.tok.apply_chat_template(messages, add_generation_prompt=True,
                                               return_tensors="pt", return_dict=True).to(self.lm.device)
         with torch.no_grad():
@@ -162,8 +271,10 @@ class HFLocalLLM(LLM):
                                    do_sample=temperature > 0, temperature=temperature or None,
                                    pad_token_id=self.tok.eos_token_id)
         n_in = inputs["input_ids"].shape[1]
+        n_out = int(out.shape[1] - n_in)
         text = self.tok.decode(out[0, n_in:], skip_special_tokens=True)
-        return LLMResponse(text, 0.0, n_in, int(out.shape[1] - n_in))
+        return LLMResponse(text, 0.0, n_in, n_out, total_tokens=n_in + n_out,
+                           api_time=time.time() - t0, requests=1)
 
 
 @dataclass

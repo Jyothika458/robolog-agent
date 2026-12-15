@@ -251,11 +251,15 @@ class Explanation:
     recommended_action: str
     raw: str = ""
     retrieved: list | None = None
+    usage: object = None          # LLMResponse of the call (latency, tokens, cache status)
+    parse_status: str = ""        # json | recovered | label_scan | failed
 
 
 class AnomalyExplainer:
-    def __init__(self, llm: LLM, retriever: Retriever | None = None, use_rag: bool = True, k: int = 4):
+    def __init__(self, llm: LLM, retriever: Retriever | None = None, use_rag: bool = True, k: int = 4,
+                 max_tokens: int = 700):
         self.llm, self.retriever, self.use_rag, self.k = llm, retriever, use_rag and retriever is not None, k
+        self.max_tokens = max_tokens
 
     def explain(self, evidence: dict) -> Explanation:
         labels = ANOMALY_TYPES + ["normal_operation"]
@@ -273,13 +277,20 @@ class AnomalyExplainer:
             user = "Failure-mode knowledge base:\n" + "\n\n".join(d.text for d in ranked) + "\n\n" + user
         msgs = [{"role": "system", "content": EXPLAIN_SYSTEM.format(labels=", ".join(labels))},
                 {"role": "user", "content": user}]
-        raw = self.llm.chat(msgs, max_tokens=700).text
-        d = _parse_json(raw)
+        resp = self.llm.chat(msgs, max_tokens=self.max_tokens)
+        raw = resp.text
+        d, status = _parse_json(raw), "json"
+        if not d:
+            d, status = _recover_fields(raw), "recovered"
         cause = str(d.get("likely_cause", "")).strip().lower().replace(" ", "_")
         if cause not in labels:
-            cause = next((l for l in labels if l in raw.lower()), "unknown")
+            # last resort: the label mentioned FIRST in the text (not the first in list order)
+            pos = {l: raw.lower().find(l) for l in labels if l in raw.lower()}
+            cause = min(pos, key=pos.get) if pos else "unknown"
+            status = "label_scan" if pos else "failed"
         return Explanation(cause, str(d.get("confidence", "")), str(d.get("explanation", raw[:500])),
-                           list(d.get("key_evidence", [])), str(d.get("recommended_action", "")), raw, ids)
+                           list(d.get("key_evidence", [])), str(d.get("recommended_action", "")), raw, ids,
+                           resp, status)
 
 
 def _parse_json(text: str) -> dict:
@@ -287,9 +298,26 @@ def _parse_json(text: str) -> dict:
     if not m:
         return {}
     try:
-        return json.loads(m.group(0))
+        d = json.loads(m.group(0))
+        return d if isinstance(d, dict) else {}
     except json.JSONDecodeError:
         return {}
+
+
+def _recover_fields(text: str) -> dict:
+    """Pull complete string fields out of a truncated/invalid JSON reply (e.g. cut by max_tokens)."""
+    out = {}
+    for key in ["likely_cause", "confidence", "explanation", "recommended_action"]:
+        m = re.search(r'"%s"\s*:\s*"((?:[^"\\]|\\.)*)"' % key, text, flags=re.S)
+        if m:
+            try:
+                out[key] = json.loads(f'"{m.group(1)}"')
+            except json.JSONDecodeError:
+                out[key] = m.group(1)
+    m = re.search(r'"key_evidence"\s*:\s*\[(.*?)\]', text, flags=re.S)
+    if m:
+        out["key_evidence"] = re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(1))
+    return out
 
 
 def plot_event(logs: pd.DataFrame, episode: int, joint: str, start_step: int, end_step: int,
