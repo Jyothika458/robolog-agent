@@ -1,0 +1,37 @@
+\subsection{Evidence-Grounded Fault Explanation}
+Each of the 20 injected faults was explained by Qwen2.5-Coder-7B on its ground-truth interval, once from the
+evidence alone and once with the retrieved failure-mode signatures (40 explanations, all valid JSON, none
+truncated). Table~\ref{tab:explain} and Fig.~\ref{fig:explain} report the metrics fixed in the protocol.
+
+\begin{table}[t]
+\caption{Fault explanations on oracle intervals (Qwen2.5-Coder-7B, 20 faults per condition). Fault acc.: correct
+fault label; Sig.\ rec.: mean recall of the fault's primary signals; Ground.: share of cited numbers traceable to the
+evidence; Unsup.: untraceable / cited numbers; Compl.: required fields present. Values in \%.}
+\label{tab:explain}
+\centering
+\resizebox{\textwidth}{!}{\input{tables/explain_hf__Qwen_Qwen2_5_Coder_7B_Instruct}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_explanations_hf__Qwen-Qwen2_5-Coder-7B-Instruct}
+\caption{Rule-based explanation metrics with and without retrieved failure-mode signatures. Numeric grounding
+measures traceability of cited numbers, not the correctness of the claims made about them.}
+\label{fig:explain}
+\end{figure}
+
+Retrieval raised fault-label accuracy from 8/20 to 14/20 and the recall of the relevant signals from 0.68 to 0.95.
+Seven faults were labelled correctly only with retrieval and one only without it (exact McNemar test, $p=0.070$); with
+20 faults the direction is consistent but the difference is not significant at the 5\,\% level. Without retrieval the
+model over-used two labels: 9 of 20 events were called overheating and 8 bearing wear, and none was called a
+collision. Sensor dropouts, whose evidence shows a current of exactly zero, were labelled bearing wear or
+overheating; with the signatures, 3 of 4 were recognised. Collisions remained the weakest class (1 of 4 with
+retrieval), mostly confused with bearing wear, since both raise torque and current.
+
+Every cited number could be traced to the evidence in both conditions (0 of 47 and 0 of 22 unsupported), but
+traceability is not correctness. In one sensor-dropout event the model wrote that the temperature had increased
+``by 38.349\,\textdegree C''; 38.349 is the absolute event-mean temperature, and the temperature had in fact fallen
+by 0.5\,\textdegree C. The grounding metric counts this number as supported. With retrieval the model cited fewer
+numbers (22 versus 47) and gave none in 12 of 20 explanations, which lowers completeness from 0.93 to 0.88 and shows
+that the two conditions trade specificity for correctness. Every explanation reported high confidence except one,
+including the 18 misclassifications, so the confidence field is not informative.

@@ -67,11 +67,14 @@ def qa_tables():
         common = set.intersection(*[set(ev[ev.condition == c].qid) for c in conds])
         m = ev[ev.qid.isin(common) & ev.condition.isin(conds)]
         s = summarize_records(m).set_index("condition").reindex(conds)
+        hits = pd.to_numeric(m.get("cache_hits", pd.Series(0, index=m.index)), errors="coerce").fillna(0)
         rows = []
         for c, r in s.iterrows():
+            cached = (hits[m.condition == c] > 0).mean() > 0.5
+            lat = "--$^\\dagger$" if cached else f"{r.median_latency_s:.1f}"
             rows.append(f"{COND[c]} & {int(r.n)} & {pct(r.answer_accuracy)} & {pct(r.exec_success_rate)} & "
                         f"{pct(r.first_attempt_accuracy)} & {r.avg_attempts:.2f} & {r.avg_llm_calls:.2f} & "
-                        f"{r.median_latency_s:.1f} & {r.mean_total_tokens:.0f} \\\\")
+                        f"{lat} & {r.mean_total_tokens:.0f} \\\\")
         slug = d.name.replace(".", "_").replace("-", "_")
         write(f"qa_{slug}", "\\begin{tabular}{lrrrrrrrr}\n\\hline\\noalign{\\smallskip}\n"
               "Condition & $n$ & AA (\\%) & ESR (\\%) & AA$_1$ (\\%) & Att. & Calls & Lat. (s) & Tok. \\\\\n"

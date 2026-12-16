@@ -90,5 +90,247 @@
   "mean_api_time_s": {
    "pandas_zero_shot": NaN
   }
- }
+ },
+ "hf__Qwen-Qwen2.5-Coder-7B-Instruct": {
+  "matched_n": 74,
+  "conditions": [
+   "pandas_zero_shot",
+   "pandas_rag",
+   "pandas_rag_repair",
+   "sql_rag_repair"
+  ],
+  "summary": [
+   {
+    "condition": "pandas_zero_shot",
+    "provider": "hf",
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "config_id": "ee819d01cd71",
+    "n": 74,
+    "n_cmapss": 45,
+    "n_robot": 29,
+    "answer_accuracy": 0.5675675676,
+    "exec_success_rate": 0.9189189189,
+    "first_attempt_accuracy": 0.5675675676,
+    "first_attempt_exec_rate": 0.9189189189,
+    "repair_rescued": 0,
+    "avg_attempts": 1.0,
+    "mean_latency_s": 4.2308988764,
+    "median_latency_s": 3.9757797718,
+    "mean_api_time_s": 4.2215924392,
+    "median_api_time_s": 3.9682711363,
+    "avg_llm_calls": 1.0,
+    "mean_total_tokens": 848.6891891892,
+    "sum_total_tokens": 62803,
+    "n_legacy_rows": 0
+   },
+   {
+    "condition": "pandas_rag",
+    "provider": "hf",
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "config_id": "e8f4cb5eebb1",
+    "n": 74,
+    "n_cmapss": 45,
+    "n_robot": 29,
+    "answer_accuracy": 0.7297297297,
+    "exec_success_rate": 0.9324324324,
+    "first_attempt_accuracy": 0.7297297297,
+    "first_attempt_exec_rate": 0.9324324324,
+    "repair_rescued": 0,
+    "avg_attempts": 1.0,
+    "mean_latency_s": 5.5647595348,
+    "median_latency_s": 5.3329749107,
+    "mean_api_time_s": 5.5388093317,
+    "median_api_time_s": 5.3101488352,
+    "avg_llm_calls": 1.0,
+    "mean_total_tokens": 1938.0135135135,
+    "sum_total_tokens": 143413,
+    "n_legacy_rows": 0
+   },
+   {
+    "condition": "pandas_rag_repair",
+    "provider": "hf",
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "config_id": "933073d98090",
+    "n": 74,
+    "n_cmapss": 45,
+    "n_robot": 29,
+    "answer_accuracy": 0.7297297297,
+    "exec_success_rate": 0.9594594595,
+    "first_attempt_accuracy": 0.7297297297,
+    "first_attempt_exec_rate": 0.9324324324,
+    "repair_rescued": 2,
+    "avg_attempts": 1.1081081081,
+    "mean_latency_s": 0.7155887758,
+    "median_latency_s": 0.0230718851,
+    "mean_api_time_s": 0.6898376458,
+    "median_api_time_s": 0.0,
+    "avg_llm_calls": 1.1081081081,
+    "mean_total_tokens": 2189.1081081081,
+    "sum_total_tokens": 161994,
+    "n_legacy_rows": 0
+   },
+   {
+    "condition": "sql_rag_repair",
+    "provider": "hf",
+    "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+    "config_id": "f57252dd7fd8",
+    "n": 74,
+    "n_cmapss": 45,
+    "n_robot": 29,
+    "answer_accuracy": 0.6216216216,
+    "exec_success_rate": 0.9054054054,
+    "first_attempt_accuracy": 0.6081081081,
+    "first_attempt_exec_rate": 0.8783783784,
+    "repair_rescued": 2,
+    "avg_attempts": 1.2162162162,
+    "mean_latency_s": 7.712083852,
+    "median_latency_s": 5.2065140009,
+    "mean_api_time_s": 7.6888529932,
+    "median_api_time_s": 5.1857233047,
+    "avg_llm_calls": 1.2162162162,
+    "mean_total_tokens": 2351.6081081081,
+    "sum_total_tokens": 174019,
+    "n_legacy_rows": 0
+   }
+  ],
+  "by": {
+   "dataset": {
+    "acc": {
+     "pandas_zero_shot": {
+      "cmapss": 0.5111,
+      "robot": 0.6552
+     },
+     "pandas_rag": {
+      "cmapss": 0.7778,
+      "robot": 0.6552
+     },
+     "pandas_rag_repair": {
+      "cmapss": 0.7778,
+      "robot": 0.6552
+     },
+     "sql_rag_repair": {
+      "cmapss": 0.5778,
+      "robot": 0.6897
+     }
+    },
+    "n": {
+     "cmapss": 45,
+     "robot": 29
+    }
+   },
+   "category": {
+    "acc": {
+     "pandas_zero_shot": {
+      "aggregation": 0.9333,
+      "filtering": 0.0833,
+      "lookup": 0.75,
+      "multistep": 0.8,
+      "ranking": 0.4286,
+      "semantic": 0.0,
+      "statistics": 0.7143,
+      "temporal": 0.8
+     },
+     "pandas_rag": {
+      "aggregation": 0.9333,
+      "filtering": 0.5,
+      "lookup": 1.0,
+      "multistep": 0.6,
+      "ranking": 0.4286,
+      "semantic": 1.0,
+      "statistics": 0.8571,
+      "temporal": 0.6
+     },
+     "pandas_rag_repair": {
+      "aggregation": 0.9333,
+      "filtering": 0.5,
+      "lookup": 1.0,
+      "multistep": 0.6,
+      "ranking": 0.4286,
+      "semantic": 1.0,
+      "statistics": 0.8571,
+      "temporal": 0.6
+     },
+     "sql_rag_repair": {
+      "aggregation": 0.9333,
+      "filtering": 0.3333,
+      "lookup": 1.0,
+      "multistep": 0.8,
+      "ranking": 0.7143,
+      "semantic": 0.7778,
+      "statistics": 0.4286,
+      "temporal": 0.3333
+     }
+    },
+    "n": {
+     "aggregation": 15,
+     "filtering": 12,
+     "lookup": 4,
+     "multistep": 5,
+     "ranking": 7,
+     "semantic": 9,
+     "statistics": 7,
+     "temporal": 15
+    }
+   }
+  },
+  "failures": {
+   "pandas_rag|exec_error:AttributeError": 1,
+   "pandas_rag|exec_error:IndexError": 2,
+   "pandas_rag|exec_error:TypeError": 2,
+   "pandas_rag|wrong_answer": 15,
+   "pandas_rag_repair|exec_error:IndexError": 2,
+   "pandas_rag_repair|exec_error:TypeError": 1,
+   "pandas_rag_repair|wrong_answer": 17,
+   "pandas_zero_shot|exec_error:AttributeError": 1,
+   "pandas_zero_shot|exec_error:IndexError": 1,
+   "pandas_zero_shot|exec_error:KeyError": 3,
+   "pandas_zero_shot|exec_error:ValueError": 1,
+   "pandas_zero_shot|wrong_answer": 26,
+   "sql_rag_repair|exec_error:BinderException": 6,
+   "sql_rag_repair|exec_error:CatalogException": 1,
+   "sql_rag_repair|wrong_answer": 21
+  },
+  "mean_api_time_s": {
+   "pandas_rag": 5.54,
+   "pandas_rag_repair": 0.69,
+   "pandas_zero_shot": 4.22,
+   "sql_rag_repair": 7.69
+  }
+ },
+ "explain::hf__Qwen-Qwen2.5-Coder-7B-Instruct": [
+  {
+   "condition": "explain_no_rag",
+   "provider": "hf",
+   "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+   "n": 20,
+   "fault_accuracy": 0.4,
+   "mean_signal_recall": 0.675,
+   "mean_grounding_rate": 1.0,
+   "total_numbers_cited": 47,
+   "total_unsupported_numbers": 0,
+   "mean_completeness": 0.93,
+   "parse_failures": 0,
+   "truncated_outputs": 0,
+   "mean_latency_s": 11.6466283917,
+   "median_latency_s": 11.6850117445,
+   "mean_total_tokens": 1086.7
+  },
+  {
+   "condition": "explain_rag",
+   "provider": "hf",
+   "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+   "n": 20,
+   "fault_accuracy": 0.7,
+   "mean_signal_recall": 0.95,
+   "mean_grounding_rate": 1.0,
+   "total_numbers_cited": 22,
+   "total_unsupported_numbers": 0,
+   "mean_completeness": 0.88,
+   "parse_failures": 0,
+   "truncated_outputs": 0,
+   "mean_latency_s": 12.6565901041,
+   "median_latency_s": 12.4143285751,
+   "mean_total_tokens": 1641.45
+  }
+ ]
 }

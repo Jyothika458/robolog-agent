@@ -1,0 +1,63 @@
+\textbf{Qwen2.5-Coder-7B (complete benchmark).} All 74 questions were run under all four conditions (296
+cases) with no provider or infrastructure failures. Every generated program was re-executed offline on the official
+data, and the re-execution reproduced every recorded execution outcome and correctness verdict. Table~\ref{tab:qwen}
+and Fig.~\ref{fig:qwen} summarise the results.
+
+\begin{table}[t]
+\caption{Qwen2.5-Coder-7B-Instruct (4-bit) on RoboLog-QA, 74 matched questions per condition. AA: answer
+accuracy; ESR: execution success; AA$_1$: first-attempt accuracy; Att.: mean attempts; Lat.: median wall time per
+question; Tok.: mean prompt+completion tokens. $^\dagger$The first attempt of this condition has exactly the prompt
+of Pandas+RAG and was served from the response cache, so its latency is not comparable.}
+\label{tab:qwen}
+\centering
+\resizebox{\textwidth}{!}{\input{tables/qa_hf__Qwen_Qwen2_5_Coder_7B_Instruct}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_qa_accuracy_hf__Qwen-Qwen2_5-Coder-7B-Instruct}
+\caption{Answer accuracy, first-attempt accuracy and execution success per condition (Qwen2.5-Coder-7B, $n=74$).}
+\label{fig:qwen}
+\end{figure}
+
+\emph{Retrieval.} Adding retrieved context raised answer accuracy from 56.8\,\% (42/74) to 73.0\,\% (54/74). On
+the matched questions, 17 were answered correctly only with retrieval and 5 only without it (exact McNemar test,
+$p=0.017$). Execution success changed little (91.9\,\% to 93.2\,\%): most of the gain comes from programs that
+already ran but computed the wrong quantity. The effect is concentrated in the categories that depend on domain
+vocabulary (Fig.~\ref{fig:cat}). Semantic questions, which name a quantity such as ``HPC outlet static pressure''
+instead of its column, went from 0/9 to 9/9, and filtering questions from 1/12 to 6/12. On C-MAPSS accuracy rose
+from 51.1\,\% to 77.8\,\%, while on the robot data, whose column names are self-describing (\code{j2\_temp}), it
+stayed at 65.5\,\%.
+
+Retrieval also hurt in a consistent way. Temporal accuracy fell from 12/15 to 9/15. In all three lost cases
+(one template, three episodes) the retrieved robot dictionary describes the \code{step} column, and the model
+selected the first and last rows of an episode with boolean masks on \code{step} instead of \code{iloc}. Subtracting
+the two one-row Series then aligned them on their different index labels and returned \code{NaN} values instead of
+a number. The context thus changed the coding strategy, and the new strategy contained a classic Pandas pitfall.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_qa_by_category_hf__Qwen-Qwen2_5-Coder-7B-Instruct}
+\caption{Answer accuracy by question category. Categories contain 4--15 questions, so a single question moves a
+cell by 7--25 points.}
+\label{fig:cat}
+\end{figure}
+
+\emph{Repair.} With two repair rounds, execution success rose from 93.2\,\% to 95.9\,\%: two programs that had
+failed ran after repair. Neither produced the correct answer (an engine identifier of 1 instead of 69, and the wrong
+task phase), so answer accuracy was unchanged at 73.0\,\%. Error-driven repair fixes crashes, not wrong reasoning;
+the remaining errors (17 wrong answers and 3 failed executions) are programs that ran but answered a different
+question, which an error message cannot reveal.
+
+\emph{Pandas versus SQL.} The SQL agent, with the same retrieval and repair, reached 62.2\,\% against 73.0\,\% for
+Pandas (13 questions correct only with Pandas, 5 only with SQL; $p=0.096$, not significant at the 5\,\% level). The
+differences are category-specific: SQL was better on ranking (5/7 versus 3/7) and worse on temporal (5/15 versus
+9/15) and statistics (3/7 versus 6/7). Six of its seven execution failures were DuckDB binder errors. For ``the
+last 20 cycles'' the model combined an aggregate with \code{ORDER BY \ldots{} LIMIT}, which does not restrict the rows
+being aggregated, and it repeated the same construction in all three attempts although the error message named the
+cause. Questions that range over many columns (the sensor most correlated with RUL, the number of near-constant
+sensors) are natural in Pandas but require unpivoting in SQL, and the model did not find that formulation.
+
+\emph{Cost.} Retrieval roughly doubled the tokens per question (849 to 1,938) and raised the median latency on a
+T4 GPU from 4.0\,s to 5.3\,s. Repairs were rare (1.11 and 1.22 attempts on average), but the SQL condition had long
+tail latencies when three attempts were needed.

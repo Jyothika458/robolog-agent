@@ -128,16 +128,56 @@ The completed detection experiment on simulated robot logs is recorded in [detec
 | IsolationForest | 0.1739 | 0.6500 | 0.2744 |
 | Chronos-Bolt | 0.1234 | 0.8500 | 0.2155 |
 
-![Detection results](results/figures/detection_f1.png)
+![Detection results](results/figures/fig_detection_prf.png)
 
-The [74-question benchmark](results/benchmark.jsonl) contains reference questions and answers, not completed LLM evaluation results. Full QA, explanation and DS-1000 metrics remain pending verification; API quota interrupted QA. These detection results are preliminary and do not establish real-world generalization.
+Thresholds were selected on the same simulated corpus (in-sample); these are not field-performance estimates.
 
-| Condition | Answer accuracy | Exec. success | 1st-attempt acc. | Avg attempts | Latency (s) |
-|---|---|---|---|---|---|
-| pandas_zero_shot | – | – | – | – | – |
-| pandas_rag | – | – | – | – | – |
-| pandas_rag_repair | – | – | – | – | – |
-| sql_rag_repair | – | – | – | – | – |
+### RoboLog-QA: Qwen2.5-Coder-7B-Instruct (4-bit, Colab T4), all 74 questions x 4 conditions
+
+| Condition | Answer accuracy | Exec. success | 1st-attempt acc. | Avg attempts | Median latency (s) | Tokens / question |
+|---|---:|---:|---:|---:|---:|---:|
+| pandas_zero_shot | 56.8 % (42/74) | 91.9 % | 56.8 % | 1.00 | 4.0 | 849 |
+| pandas_rag | 73.0 % (54/74) | 93.2 % | 73.0 % | 1.00 | 5.3 | 1938 |
+| pandas_rag_repair | 73.0 % (54/74) | 95.9 % | 73.0 % | 1.11 | n/a † | 2189 |
+| sql_rag_repair | 62.2 % (46/74) | 90.5 % | 60.8 % | 1.22 | 5.2 | 2352 |
+
+† first attempt reused from the response cache (identical prompt to `pandas_rag`), so its latency is not comparable.
+
+- Retrieval: +16.2 points, 17 vs 5 discordant questions, exact McNemar p = 0.017. Gains are concentrated on
+  semantic (0/9 → 9/9) and filtering (1/12 → 6/12) questions; temporal questions dropped (12/15 → 9/15).
+- Self-repair made 2 more programs run but no additional answer correct.
+- SQL vs Pandas (both with RAG + repair): 62.2 % vs 73.0 %, p = 0.096 (not significant).
+- All 296 generated programs were re-executed locally on the official data; every verdict reproduced.
+- Records and breakdowns: [results/evaluation/hf__Qwen-Qwen2.5-Coder-7B-Instruct/](results/evaluation/hf__Qwen-Qwen2.5-Coder-7B-Instruct/).
+
+![QA accuracy](results/figures/fig_qa_accuracy_hf__Qwen-Qwen2_5-Coder-7B-Instruct.png)
+
+### Fault explanations (Qwen2.5-Coder-7B, 20 faults on ground-truth windows)
+
+| Condition | Fault-label accuracy | Relevant-signal recall | Numeric grounding | Completeness |
+|---|---:|---:|---:|---:|
+| without RAG | 8/20 | 0.68 | 1.00 (0/47 unsupported) | 0.93 |
+| with RAG | 14/20 | 0.95 | 1.00 (0/22 unsupported) | 0.88 |
+
+McNemar p = 0.070 for fault accuracy (20 faults). Grounding checks that cited numbers come from the evidence, not
+that the claims about them are correct. No human ratings were collected.
+
+### Gemini (`gemini-flash-latest`), preliminary
+
+10 C-MAPSS questions, `pandas_zero_shot` only (free-tier quota): 10/10 correct, median latency 179 s. Not
+comparable with the Qwen results and not a full-benchmark estimate. DS-1000 was not run.
+
+Experiment history and verification: [EXPERIMENT_LOG.md](EXPERIMENT_LOG.md).
+
+### Reproducing results
+
+```bash
+python scripts/run_eval.py verify                                   # rebuild benchmark, expect 0 mismatches
+python scripts/run_eval.py report --provider hf --model Qwen/Qwen2.5-Coder-7B-Instruct
+python scripts/paired_stats.py                                      # McNemar tests
+python scripts/make_figures.py && python scripts/build_tables.py    # figures and paper tables
+```
+The Qwen run itself: `notebooks/RoboLog_Evaluation_Colab.ipynb` on a free Colab T4 (resumable).
 
 ## Repository structure
 

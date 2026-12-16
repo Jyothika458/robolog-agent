@@ -64,34 +64,28 @@ Repository: https://github.com/Jyothika458/robolog-agent
    (non-causal) temperature filter; Chronos detector includes a zero-current rule; oracle windows for explanation.
 7. The untracked notebook `RoboLog_Agent_Colab (2).ipynb` contains outputs with a personal e-mail address; strip
    outputs before committing any notebook.
-8. Deadline: the handover states 14 Dec 2026; today is 15 Dec 2026. **Needs confirmation from the user.**
+8. Deadline: the handover states 14 Dec 2026; not yet confirmed by the user.
 
-## 5. Pending work (priority order)
+## 5. Status of deliverables (updated 2026-12-16)
 
-1. User decision on LLM evaluation strategy (see §6) → run it with `scripts/run_eval.py`.
-2. Fault-explanation evaluation (40 calls: 20 faults x RAG/no-RAG) under the protocol.
-3. Gradio app end-to-end check on localhost + genuine screenshots.
-4. Figures: done for architecture, RAG and repair workflows, dataset overview, detection
-   (`scripts/make_figures.py`). QA and explanation figures are generated automatically once matched results
-   exist for at least 2 conditions; none are drawn from the 10-question Gemini sample.
-5. README, notebook update (resumable cells, outputs stripped), commits; push only with user approval.
-6. Springer paper, draft complete (`paper/`): svproc LaTeX, 25 references each checked against arXiv/Crossref,
-   tables generated from results by `scripts/build_tables.py`, Word version by `scripts/build_paper_docx.py`,
-   LaTeX ZIP by `scripts/build_latex_zip.py`. QA section currently reports only the preliminary Gemini sample;
-   Qwen results slot in via `tables/qa_hf__*.tex` + `sections/qa_qwen.tex` once the Colab run returns.
-   LaTeX PDF not compiled locally (no TeX engine installed); compile on Overleaf or after installing MiKTeX.
-7. Project report, demo procedure, viva Q&A, faculty summary, submission checklist.
+Done:
+- Qwen2.5-Coder-7B full QA (296 cases) and explanations (40) - E5/E6 in EXPERIMENT_LOG, all re-verified locally.
+- Figures (architecture, workflows, data, detection, QA, explanations) via `scripts/make_figures.py`.
+- Paper (`paper/`): svproc LaTeX + LaTeX ZIP + Word, 13 pages in the Word export, 25 verified references, all
+  tables generated from results. LaTeX PDF not compiled locally (no TeX engine; install was not approved) -
+  compile the ZIP on Overleaf.
+- README results section.
 
-## 6. Proposed evaluation strategy (awaiting approval)
+Pending:
+1. Genuine app screenshots (Colab cell 11 share link, or local run with a Gemini key in `.env`).
+2. Project report (.docx) with screenshots, demo procedure, viva Q&A, faculty summary, submission checklist.
+3. User decision: commit paper files that contain the author e-mail (`paper/*.tex`, `.docx`, `.zip`, `.pdf`).
+4. Optional: Gemini matched pilot (quota-limited), reported separately.
 
-- **Primary (recommended): Qwen2.5-Coder-7B-Instruct, 4-bit, free Colab T4**: full 74 x 4 = 296 QA cases + 40
-  explanations; no API cost; estimated a few hours of GPU time; checkpoints downloaded after each batch.
-  Reported as a separate model.
-- **Secondary: Gemini `gemini-flash-latest`**: matched pilot on the 33-question "first question per template"
-  subset (rule depends only on benchmark order; includes the 10 done IDs), interleaved per question so every
-  partial run yields matched comparisons. Needs 122–254 more requests → 7–13 days at 20 RPD, run with
-  `--max-requests` set below the day's remaining quota. Results so far stay labelled preliminary.
-- Not recommended: paid credits (needs explicit approval), mixing models in one comparison.
+## 6. Evaluation strategy (decided)
+
+Primary model Qwen2.5-Coder-7B-Instruct (4-bit, free Colab T4): complete. Gemini kept as a labelled,
+non-comparable 10-question preliminary sample. Models are never pooled.
 
 ## 7. How to resume
 

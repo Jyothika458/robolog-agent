@@ -1,0 +1,16 @@
+provider,model,condition,failure,count
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag,exec_error:AttributeError,1
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag,exec_error:IndexError,2
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag,exec_error:TypeError,2
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag,wrong_answer,15
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag_repair,exec_error:IndexError,2
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag_repair,exec_error:TypeError,1
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_rag_repair,wrong_answer,17
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_zero_shot,exec_error:AttributeError,1
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_zero_shot,exec_error:IndexError,1
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_zero_shot,exec_error:KeyError,3
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_zero_shot,exec_error:ValueError,1
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,pandas_zero_shot,wrong_answer,26
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,sql_rag_repair,exec_error:BinderException,6
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,sql_rag_repair,exec_error:CatalogException,1
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,sql_rag_repair,wrong_answer,21

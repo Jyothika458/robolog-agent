@@ -1,0 +1,3 @@
+provider,model,condition,n,fault_accuracy,mean_signal_recall,mean_grounding_rate,total_numbers_cited,total_unsupported_numbers,mean_completeness,parse_failures,truncated_outputs,mean_latency_s,median_latency_s,mean_total_tokens
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,explain_no_rag,20,0.4,0.675,1.0,47,0,0.93,0,0,11.646628391742706,11.685011744499207,1086.7
+hf,Qwen/Qwen2.5-Coder-7B-Instruct,explain_rag,20,0.7,0.95,1.0,22,0,0.8800000000000001,0,0,12.656590104103088,12.414328575134277,1641.45

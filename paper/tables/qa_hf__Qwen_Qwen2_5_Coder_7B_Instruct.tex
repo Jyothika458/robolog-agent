@@ -1,0 +1,10 @@
+\begin{tabular}{lrrrrrrrr}
+\hline\noalign{\smallskip}
+Condition & $n$ & AA (\%) & ESR (\%) & AA$_1$ (\%) & Att. & Calls & Lat. (s) & Tok. \\
+\noalign{\smallskip}\hline\noalign{\smallskip}
+Pandas zero-shot & 74 & 56.8 & 91.9 & 56.8 & 1.00 & 1.00 & 4.0 & 849 \\
+Pandas + RAG & 74 & 73.0 & 93.2 & 73.0 & 1.00 & 1.00 & 5.3 & 1938 \\
+Pandas + RAG + repair & 74 & 73.0 & 95.9 & 73.0 & 1.11 & 1.11 & --$^\dagger$ & 2189 \\
+SQL + RAG + repair & 74 & 62.2 & 90.5 & 60.8 & 1.22 & 1.22 & 5.2 & 2352 \\
+\noalign{\smallskip}\hline
+\end{tabular}

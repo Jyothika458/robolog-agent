@@ -1,0 +1,11 @@
+condition,true_type,bearing_wear,collision,encoder_noise,overheating,sensor_dropout
+explain_no_rag,bearing_wear,3,0,0,1,0
+explain_no_rag,collision,2,0,1,1,0
+explain_no_rag,encoder_noise,0,0,1,2,1
+explain_no_rag,overheating,0,0,0,4,0
+explain_no_rag,sensor_dropout,3,0,0,1,0
+explain_rag,bearing_wear,4,0,0,0,0
+explain_rag,collision,3,1,0,0,0
+explain_rag,encoder_noise,1,0,3,0,0
+explain_rag,overheating,1,0,0,3,0
+explain_rag,sensor_dropout,1,0,0,0,3

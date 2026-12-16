@@ -255,10 +255,29 @@ def fig_qa(model_dir: Path, label: str, full_n: int = 74):
     ax.legend(fontsize=7, ncol=3, loc="upper center", bbox_to_anchor=(0.5, -0.22))
     save(fig, f"fig_qa_accuracy_{slug}")
 
-    for by, name in [("category", "category"), ("dataset", "dataset")]:
+    # category x condition: an annotated heatmap (single sequential hue) reads better than 32 bars
+    t = m.pivot_table(index="category", columns="condition", values="correct", aggfunc="mean")[conds] * 100
+    cnt = m[m.condition == conds[0]].groupby("category").size()
+    fig, ax = plt.subplots(figsize=(7.2, 2.9))
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("seq", ["#f4f8fd", "#257de0", "#0b3d78"])
+    ax.imshow(t.values, cmap=cmap, vmin=0, vmax=100, aspect="auto")
+    for (r, c), v in np.ndenumerate(t.values):
+        ax.text(c, r, f"{v:.0f}", ha="center", va="center", fontsize=7.5,
+                color="white" if v >= 60 else INK)
+    ax.set_xticks(range(len(conds)), [COND_LABEL[c].replace("\n", " ") for c in conds], fontsize=7)
+    ax.set_yticks(range(len(t)), [f"{i} (n={cnt.get(i, 0)})" for i in t.index], fontsize=7)
+    ax.tick_params(length=0)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.grid(False)
+    ax.set_title(f"answer accuracy (%) by question category; {tag}", fontsize=8.5)
+    save(fig, f"fig_qa_by_category_{slug}")
+
+    for by, name in [("dataset", "dataset")]:
         t = m.pivot_table(index=by, columns="condition", values="correct", aggfunc="mean")[conds] * 100
         cnt = m[m.condition == conds[0]].groupby(by).size()
-        fig, ax = plt.subplots(figsize=(7.2, 2.6 if by == "category" else 2.2))
+        fig, ax = plt.subplots(figsize=(7.2, 2.2))
         x = np.arange(len(t))
         w = 0.8 / len(conds)
         for i, c in enumerate(conds):
@@ -271,19 +290,26 @@ def fig_qa(model_dir: Path, label: str, full_n: int = 74):
         ax.legend(fontsize=6.5, ncol=len(conds), loc="upper center", bbox_to_anchor=(0.5, -0.28))
         save(fig, f"fig_qa_by_{name}_{slug}")
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.5))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.7))
     lat = [m[m.condition == c].latency.astype(float).values for c in conds]
     tok = [m[m.condition == c].total_tokens.astype(float).values for c in conds]
+    hits = pd.to_numeric(m.get("cache_hits", pd.Series(0, index=m.index)), errors="coerce").fillna(0)
+    cached = {c: bool((hits[m.condition == c] > 0).mean() > 0.5) for c in conds}
     for ax, data, yl in [(axes[0], lat, "latency per question (s)"), (axes[1], tok, "tokens per question")]:
         bp = ax.boxplot(data, widths=0.55, patch_artist=True, showfliers=True,
                         medianprops=dict(color=INK, lw=1.2), flierprops=dict(ms=3, mec=INK2))
         for p, col in zip(bp["boxes"], C):
             p.set(facecolor=col, alpha=0.35, edgecolor=col)
-        ax.set_xticks(range(1, len(conds) + 1), [COND_LABEL[c] for c in conds], fontsize=6.5)
+        ax.set_xticks(range(1, len(conds) + 1),
+                      [COND_LABEL[c] + ("$^\\dagger$" if cached[c] and ax is axes[0] else "") for c in conds],
+                      fontsize=6.5)
         ax.set_ylabel(yl)
         ax.grid(axis="x", visible=False)
     fig.suptitle(tag, fontsize=8.5, color=INK)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.07 if any(cached.values()) else 0, 1, 1))
+    if any(cached.values()):
+        fig.text(0.01, 0.01, "† first attempt served from the response cache (prompt identical to Pandas +RAG, greedy "
+                 "decoding): latency not comparable; tokens are those of the original call.", fontsize=6, color=INK2)
     save(fig, f"fig_qa_cost_{slug}")
 
 

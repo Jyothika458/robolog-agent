@@ -33,6 +33,30 @@ Never edit past entries except to add a dated correction.
   `legacy_colab_import`); generated code re-executed locally: 10/10 reproduce prediction and gold.
 - Scope: preliminary; 10 C-MAPSS questions, 1 of 4 conditions. Never report as full-benchmark accuracy.
 
+## E5: Qwen2.5-Coder-7B-Instruct, full RoboLog-QA, 4 conditions (Colab T4, 2026-12-15, finished ≈23:49 UTC)
+- `notebooks/RoboLog_Evaluation_Colab.ipynb`, provider `hf`, 4-bit bitsandbytes (float16 compute), temperature 0,
+  max_tokens 2048, retriever `dense:all-MiniLM-L6-v2`, benchmark `95ba40d68d9987d2`, `order="question"`.
+- 296/296 cases evaluated, 0 infra errors, 0 duplicates; config ids zero-shot `ee819d01cd71`, rag `e8f4cb5eebb1`,
+  rag_repair `933073d98090`, sql_rag_repair `f57252dd7fd8`.
+- Answer accuracy 42/74, 54/74, 54/74, 46/74 (56.8 / 73.0 / 73.0 / 62.2 %); exec success 91.9 / 93.2 / 95.9 / 90.5 %.
+- Exact McNemar: zero-shot vs RAG 5 vs 17 discordant, p = 0.017; Pandas+RAG+repair vs SQL 13 vs 5, p = 0.096;
+  RAG vs RAG+repair identical (0/0).
+- Repair: pandas 2 executions rescued, 0 became correct (cma-041, rob-071); SQL 2 rescued, 1 correct (cma-013).
+- Cache: all 74 first attempts of pandas_rag_repair were cache hits (prompt identical to pandas_rag); its latency is
+  not comparable and is marked † in tables and figures. sql_rag_repair had 3 cache hits (repeated repair prompts).
+- 2026-12-16 verification: all 296 programs re-executed locally on official data → execution outcome and correctness
+  agree 296/296. Summaries regenerated locally (`run_eval.py report`) equal the Colab files.
+- Files: `results/evaluation/hf__Qwen-Qwen2.5-Coder-7B-Instruct/` (records.jsonl, summaries, `paired_tests.csv`).
+
+## E6: Qwen2.5-Coder-7B-Instruct fault explanations (same Colab session)
+- 20 faults × {no RAG, RAG} on oracle ground-truth windows, max_tokens 2048, protocol as fixed in
+  `docs/EXPLANATION_EVAL_PROTOCOL.md`. 40/40 evaluated, all parse_status json, none truncated.
+- Fault accuracy 8/20 → 14/20 (McNemar 1 vs 7, p = 0.070); signal recall 0.675 → 0.95; grounding 1.0 both
+  (0/47 and 0/22 unsupported); completeness 0.93 → 0.88; confidence "high" in 39/40.
+- Observed limit of the grounding metric: no-RAG F19 cites 38.349 (event-mean temp) as a "temperature increase";
+  traceable, but the claim is wrong. Reported in the paper.
+- 2026-12-16 verification: local re-scoring reproduces `explain_scored.csv` exactly. No human ratings collected.
+
 ## Infrastructure change log
 - 2026-12-15: resumable runner introduced (`scripts/run_eval.py`). Infra-level changes only (error typing, request
   accounting, SDK retries off); prompts, decoding settings and cache keys unchanged, so new Gemini

@@ -21,7 +21,7 @@ P = ROOT / "paper"
 FIG = ROOT / "results" / "figures"
 
 SUP = str.maketrans("0123456789-+*", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺*")
-MATH = [(r"\^\\ast", "*"), (r"\^\{([-+0-9]+)\}", lambda m: m.group(1).translate(SUP)),
+MATH = [(r"\^\\dagger", "†"), (r"\\dagger", "†"), (r"\^\\ast", "*"), (r"\^\{([-+0-9]+)\}", lambda m: m.group(1).translate(SUP)),
         (r"\\ddot q", "q̈"), (r"\\dot q", "q̇"), (r"\\cos q", "cos q"), (r"\\cdot", "·"), (r"\\le", "≤"),
         (r"\\in", "∈"), (r"\\ast", "*"), (r"\\hat\{a\}", "â"), (r"\\hat\{y\}", "ŷ"), (r"\\mathcal\{T\}", "T"),
         (r"\\mathcal\{K\}", "K"), (r"\\mathrm\{([^}]*)\}", r"\1"), (r"\\text\{([^}]*)\}", r"\1"),
@@ -102,6 +102,8 @@ class Builder:
 
     # ---- inline formatting -------------------------------------------------------
     def inline(self, para, text: str):
+        text = (text.replace("\\textdegree", "°").replace("\\ldots{}", "…").replace("\\ldots", "…")
+                .replace("\\ ", " "))
         text = re.sub(r"\\cite\{([^}]*)\}", lambda m: self._cite(m.group(1)), text)
         text = re.sub(r"(Fig\.|Table|Section)~?\\ref\{([^}]*)\}", lambda m: f"{m.group(1)} {self.labels.get(m.group(2), '?')}", text)
         text = re.sub(r"\\ref\{([^}]*)\}", lambda m: self.labels.get(m.group(1), "?"), text)
