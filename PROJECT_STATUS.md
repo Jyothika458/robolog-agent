@@ -75,12 +75,12 @@ Done:
   tables generated from results. LaTeX PDF not compiled locally (no TeX engine; install was not approved) -
   compile the ZIP on Overleaf.
 - README results section.
+- Genuine app screenshots (7) in `docs/screenshots/`, answers re-verified locally (2026-12-16).
 
 Pending:
-1. Genuine app screenshots (Colab cell 11 share link, or local run with a Gemini key in `.env`).
-2. Project report (.docx) with screenshots, demo procedure, viva Q&A, faculty summary, submission checklist.
-3. User decision: commit paper files that contain the author e-mail (`paper/*.tex`, `.docx`, `.zip`, `.pdf`).
-4. Optional: Gemini matched pilot (quota-limited), reported separately.
+1. Project report (.docx) with screenshots, demo procedure, viva Q&A, faculty summary, submission checklist.
+2. User decision: commit paper files that contain the author e-mail (`paper/*.tex`, `.docx`, `.zip`, `.pdf`).
+3. Optional: Gemini matched pilot (quota-limited), reported separately.
 
 ## 6. Evaluation strategy (decided)
 
